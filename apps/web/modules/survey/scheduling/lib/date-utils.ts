@@ -150,9 +150,19 @@ export const createSurveySchedulingDateUtils = (config: TSurveySchedulingConfig)
     return nextSchedulingDate;
   };
 
+  const isDateOnlySelection = (date: Date): boolean =>
+    date.getUTCHours() === DATE_ONLY_SELECTION_UTC_HOUR &&
+    date.getUTCMinutes() === 0 &&
+    date.getUTCSeconds() === 0 &&
+    date.getUTCMilliseconds() === 0;
+
   const normalizeDateOnlySelectionToSurveySchedulingDateTime = (date: Date | null): Date | null => {
     if (!date) {
       return null;
+    }
+
+    if (isDateOnlySelection(date)) {
+      return createSurveySchedulingDateTime(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
     }
 
     const { day, month, year } = getTimeZoneDateParts(date);
