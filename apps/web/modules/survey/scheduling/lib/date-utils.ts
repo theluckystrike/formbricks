@@ -128,8 +128,26 @@ export const createSurveySchedulingDateUtils = (config: TSurveySchedulingConfig)
     return candidate;
   };
 
+  const isDateOnlyUtcNoon = (date: Date): boolean =>
+    date.getUTCHours() === DATE_ONLY_SELECTION_UTC_HOUR &&
+    date.getUTCMinutes() === 0 &&
+    date.getUTCSeconds() === 0 &&
+    date.getUTCMilliseconds() === 0;
+
+  const getCalendarDateParts = (date: Date): Pick<TimeZoneDateParts, "day" | "month" | "year"> => {
+    if (isDateOnlyUtcNoon(date)) {
+      return {
+        day: date.getUTCDate(),
+        month: date.getUTCMonth() + 1,
+        year: date.getUTCFullYear(),
+      };
+    }
+
+    return getTimeZoneDateParts(date);
+  };
+
   const toCalendarDate = (date: Date): Date => {
-    return createLocalCalendarDate(getTimeZoneDateParts(date));
+    return createLocalCalendarDate(getCalendarDateParts(date));
   };
 
   const getMinimumSurveySchedulingCalendarDate = (now: Date = new Date()): Date => {
@@ -155,7 +173,7 @@ export const createSurveySchedulingDateUtils = (config: TSurveySchedulingConfig)
       return null;
     }
 
-    const { day, month, year } = getTimeZoneDateParts(date);
+    const { day, month, year } = getCalendarDateParts(date);
 
     return createSurveySchedulingDateTime(year, month - 1, day);
   };
